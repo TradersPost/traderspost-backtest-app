@@ -1,0 +1,100 @@
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    min-height: 59px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--tp-line);
+}
+.name {
+    flex: 1 1 8em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--tp-muted);
+}
+.whose {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    margin-left: auto;
+}
+.page {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+}
+.side {
+    position: sticky;
+    top: 0;
+    display: grid;
+    gap: 28px;
+    max-height: 100vh;
+    padding: 20px;
+    overflow-y: auto;
+}
+.main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1400px;
+    min-height: calc(100vh - 60px);
+    padding: 20px 28px 80px;
+    border-left: 1px solid var(--tp-line);
+}
+.side h2,
+.main h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+.top {
+    display: grid;
+    gap: 16px;
+}
+.chart {
+    height: 440px;
+    scroll-margin-top: 16px;
+}
+.pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 32px 48px;
+    align-items: start;
+}
+@media (max-width: 1100px) {
+    .pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 800px) {
+    .header {
+        padding: 8px 16px;
+    }
+    .name {
+        display: none;
+    }
+    .whose {
+        width: 100%;
+    }
+    .page {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+        /* The result comes first where both do not fit. */
+        order: 1;
+        position: static;
+        max-height: none;
+        padding: 16px;
+        border-top: 1px solid var(--tp-line);
+    }
+    .main {
+        padding: 16px 16px 40px;
+        border-left: 0;
+    }
+    .chart {
+        height: 340px;
+    }
+}
