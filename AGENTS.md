@@ -10,7 +10,7 @@ React and Vite, with no server of its own. It is made with the [TradersPost App 
 | Package                 | What it does here                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | `@traderspost/engine`   | Runs a strategy bar by bar and fills its orders. Its README says how, and lists the indicators |
-| `@traderspost/runner`   | `Backtest`: reads the bars, runs the test again at each change, and gives the result           |
+| `@traderspost/runner`   | `Backtest` reads the bars and runs the test at each change. `Study` looks for better inputs    |
 | `@traderspost/chart`    | The chart, and the trades of the test on it                                                    |
 | `@traderspost/react`    | The components. From `/backtest` those for the test, from `/analytics` those for what came out |
 | `@traderspost/accounts` | The accounts, the search for symbols, and the live prices of the chart                         |
@@ -44,7 +44,7 @@ A file in `strategies/`, and a line in `strategies/index.ts`. Its fields come by
 6. `export default` the strategy, so that `npx traderspost-run` can run the file on live bars. **Never add `--send-to` or `--allow-live` yourself:** they trade.
 7. Add a test to `test/strategies.test.ts` with prices that make it get in and out.
 
-Do not call a strategy good because it made much here. Say how many trades it took, how deep it fell, and try other years and symbols.
+Do not call a strategy good because it made much here, or because its inputs were the best of many. Walk forward first. Say how many trades it took, how deep it fell, and try other years and symbols.
 
 ## Never break these
 

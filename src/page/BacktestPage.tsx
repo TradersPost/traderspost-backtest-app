@@ -1,4 +1,5 @@
 import { CLASS_NAMES } from '@traderspost/accounts/text'
+import type { InputValue, Result } from '@traderspost/engine'
 import {
     AccountMenu,
     Button,
@@ -7,22 +8,29 @@ import {
     useStore,
 } from '@traderspost/react'
 import {
+    BreakdownBars,
     HourBars,
-    MetricList,
     PnlCalendar,
-    PnlCurve,
     ResultDialog,
     ResultsTable,
     ResultTotals,
 } from '@traderspost/react/analytics'
 import {
+    LuckChart,
+    MeasureTables,
+    MonthTable,
+    OtherSymbols,
+    PerformanceChart,
+    RuleFields,
     StrategyFields,
+    StudyPanel,
     TestFields,
     TestNotes,
     TestProgress,
 } from '@traderspost/react/backtest'
 import { ChartStage } from '@traderspost/react/chart'
 import type { Backtest } from '@traderspost/runner'
+import { tradesCsv } from '@traderspost/runner/text'
 import type { AnalyticsTrade } from '@traderspost/sdk'
 import { useRef, useState } from 'react'
 import { STRATEGIES } from '../../strategies/index.ts'
@@ -35,9 +43,9 @@ import { Brand } from './Brand.tsx'
 
 /** A strategy and what it would have made. Each change on the left runs the test again. */
 export function BacktestPage({ tester }: { tester: Tester }) {
-    const { test, chart, accounts } = tester
+    const { test, study, chart, accounts } = tester
     useStore(test)
-    const { results, state } = test
+    const { results, result, state, plan } = test
     const [trade, setTrade] = useState<AnalyticsTrade | null>(null)
     const place = useRef<HTMLElement>(null)
     const showTrade = (one: AnalyticsTrade) => {
@@ -53,6 +61,18 @@ export function BacktestPage({ tester }: { tester: Tester }) {
                 <aside className={styles.side}>
                     <StrategyFields test={test} strategies={STRATEGIES} />
                     <TestFields test={test} />
+                    <details className={styles.more}>
+                        <summary>Rules and costs</summary>
+                        <RuleFields test={test} />
+                    </details>
+                    <section>
+                        <h2>More symbols</h2>
+                        <OtherSymbols
+                            test={test}
+                            account={plan.account ?? accounts[0]}
+                            find={(typed, one) => symbols.find(typed, one)}
+                        />
+                    </section>
                 </aside>
                 <main className={styles.main}>
                     <div className={styles.top}>
@@ -74,7 +94,11 @@ export function BacktestPage({ tester }: { tester: Tester }) {
                     </section>
                     {state !== 'failed' && (
                         <>
-                            <PnlCurve results={results} />
+                            <PerformanceChart test={test} />
+                            <section>
+                                <h2>Months</h2>
+                                <MonthTable test={test} />
+                            </section>
                             <div className={styles.pair}>
                                 <PnlCalendar results={results} />
                                 <section>
@@ -84,10 +108,34 @@ export function BacktestPage({ tester }: { tester: Tester }) {
                             </div>
                             <section>
                                 <h2>All the numbers</h2>
-                                <MetricList results={results} />
+                                <MeasureTables test={test} />
+                            </section>
+                            {(plan.others ?? []).length > 0 && (
+                                <section>
+                                    <h2>Symbols</h2>
+                                    <BreakdownBars results={results} />
+                                </section>
+                            )}
+                            <section>
+                                <h2>Better inputs</h2>
+                                <StudyPanel study={study} allows={fits} />
                             </section>
                             <section>
-                                <h2>Trades</h2>
+                                <h2>How much of it was luck</h2>
+                                <LuckChart test={test} />
+                            </section>
+                            <section>
+                                <div className={styles.head}>
+                                    <h2>Trades</h2>
+                                    {result !== null && (
+                                        <Button
+                                            size="small"
+                                            onClick={() => saveTrades(result)}
+                                        >
+                                            Save as CSV
+                                        </Button>
+                                    )}
+                                </div>
                                 <ResultsTable
                                     results={results}
                                     onOpen={setTrade}
@@ -106,6 +154,21 @@ export function BacktestPage({ tester }: { tester: Tester }) {
             )}
         </>
     )
+}
+
+/** A fast average that is slower than the slow one is no strategy. */
+const fits = ({ fast, slow }: Record<string, InputValue>): boolean =>
+    fast === undefined || slow === undefined || Number(fast) < Number(slow)
+
+function saveTrades(result: Result): void {
+    const url = URL.createObjectURL(
+        new Blob([tradesCsv(result)], { type: 'text/csv' }),
+    )
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${result.strategy} ${result.instrument.symbol}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
 }
 
 /** What it is tried on. */

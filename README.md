@@ -50,6 +50,11 @@ Then try this:
 3. Set the commission and the slippage to zero, and see how much of the result was only that.
 4. Open a trade in the table and choose "Show on the chart".
 5. Choose bars of 5 minutes in place of an hour.
+6. Under "Better inputs", try all of them, and then "Walk forward" to see whether they hold on days they were not found with.
+7. Open "Rules and costs" and end the test at a drawdown of 5%.
+8. Add a second symbol: both trade with the same money.
+
+![The strategy against buying and holding, how far it was below its highest, and what each month made](docs/performance.png)
 
 It works on a phone too:
 
@@ -167,10 +172,9 @@ table with the person, the key and the value. More is in the
 
 Some ideas to ask your agent for:
 
-- "Run the strategy with every length from 5 to 50, and show me the results in a table."
 - "Keep each test I run, with a note, so that I can compare two of them."
-- "Test it on ten symbols at once."
-- "Only trade between 10 in the morning and 3 in the afternoon."
+- "Let the strategy hold only the three strongest of ten symbols."
+- "Run the search for inputs in workers, so that it uses the whole computer."
 
 To put it online, run `npm run build` and serve `dist/` over `https` at the root of a domain. Give it your own logo and name: the TradersPost logo
 and those of the brokers are trademarks of their owners, and only show what TradersPost connects to.
