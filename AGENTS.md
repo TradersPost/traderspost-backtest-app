@@ -41,13 +41,14 @@ A file in `strategies/`, and a line in `strategies/index.ts`. Its fields come by
 3. `desk.position`, `desk.equity` and `desk.index` change with every bar. Read them from `desk` each time.
 4. Everything a person may want to change is an input, with a default and its limits.
 5. No clock, no `Math.random()`, no network, and nothing kept outside of `start`: the same bars have to give the same trades.
-6. Add a test to `test/strategies.test.ts` with prices that make it get in and out.
+6. `export default` the strategy, so that `npx traderspost-run` can run the file on live bars. **Never add `--send-to` or `--allow-live` yourself:** they trade.
+7. Add a test to `test/strategies.test.ts` with prices that make it get in and out.
 
 Do not call a strategy good because it made much here. Say how many trades it took, how deep it fell, and try other years and symbols.
 
 ## Never break these
 
-1. **It only reads.** It asks for no permission to trade.
+1. **The app only reads.** It asks for no permission to trade.
 2. **It always says that it is simulated.** `TestNotes` stays where the result is.
 3. **A result is for the person who ran it.** No public page of results, no ranking, and no promise of what a strategy will make.
 4. **No numbers of a test that failed.** Nor those of the one before in their place.

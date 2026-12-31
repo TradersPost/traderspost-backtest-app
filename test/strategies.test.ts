@@ -1,9 +1,9 @@
 // Each strategy on made-up bars: the same bars give the same trades, so what a change of a strategy does is seen here.
 import { type Bar, backtest } from '@traderspost/engine'
 import { expect, test } from 'vitest'
-import { averages } from '../strategies/averages.ts'
-import { breakout } from '../strategies/breakout.ts'
-import { dips } from '../strategies/dips.ts'
+import averages from '../strategies/averages.ts'
+import breakout from '../strategies/breakout.ts'
+import dips from '../strategies/dips.ts'
 import { STRATEGIES } from '../strategies/index.ts'
 
 const HOUR = 3_600_000

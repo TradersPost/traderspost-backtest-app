@@ -63,7 +63,7 @@ This is a whole one. It goes in [`strategies/`](strategies), with a line in [`st
 import { defineStrategy } from '@traderspost/engine'
 import { cross, ema } from '@traderspost/engine/indicators'
 
-export const simple = defineStrategy({
+export default defineStrategy({
     name: 'Simple',
     inputs: {
         fast: { kind: 'number', default: 9, min: 1 },
@@ -89,6 +89,19 @@ export const simple = defineStrategy({
 
 It knows nothing of the page, so the same file runs in Node too. What a strategy can do, and how its orders fill, is in the README of
 [`@traderspost/engine`](https://github.com/TradersPost/traderspost-app-kit/tree/main/packages/engine).
+
+## Run it on live bars
+
+The same file runs forward, as the prices come. This works on any computer with Node that stays on, such as a server:
+
+```bash
+export TRADERSPOST_TOKEN=…
+npx traderspost-run strategies/averages.ts --symbol AAPL --timeframe 5m --input fast=9
+```
+
+It only simulates and says what it would have done. With `--send-to` it sends each trade as a signal to one of your strategies at TradersPost, which decides what
+is really traded. It refuses one that trades with real money unless you allow that. Read
+[what to know first](https://github.com/TradersPost/traderspost-app-kit/tree/main/packages/runner#on-live-bars): a stop, for example, is only watched while the program runs.
 
 ## Use it with your TradersPost account
 

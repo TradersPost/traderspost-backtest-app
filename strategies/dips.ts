@@ -1,7 +1,7 @@
 import { defineStrategy } from '@traderspost/engine'
 import { rsi, sma } from '@traderspost/engine/indicators'
 
-export const dips = defineStrategy({
+export default defineStrategy({
     name: 'Dips',
     description:
         'Buys a fall while the price is above its long average, and sells the way back up.',
