@@ -1,7 +1,7 @@
 import { defineStrategy } from '@traderspost/engine'
 import { atr, cross, ema } from '@traderspost/engine/indicators'
 
-export const averages = defineStrategy({
+export default defineStrategy({
     name: 'Two averages',
     description:
         'Buys when the fast average goes above the slow one, and gets out when it falls back.',

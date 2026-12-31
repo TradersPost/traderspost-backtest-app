@@ -1,7 +1,7 @@
 import { defineStrategy } from '@traderspost/engine'
 import { atr, channel } from '@traderspost/engine/indicators'
 
-export const breakout = defineStrategy({
+export default defineStrategy({
     name: 'Breakout',
     description:
         'Waits above the highest price of the last bars, and follows the price up with a stop.',
