@@ -13,7 +13,7 @@ import {
     TradingChart,
     writeLink,
 } from '@traderspost/chart'
-import { Backtest, feedFor } from '@traderspost/runner'
+import { Backtest, feedFor, Study } from '@traderspost/runner'
 import type { AnalyticsTrade, Scope } from '@traderspost/sdk'
 import { STRATEGIES } from '../strategies/index.ts'
 import { theme } from './theme.ts'
@@ -62,6 +62,8 @@ export async function openTester(scopes: Scope[]): Promise<Tester> {
 export class Tester {
     readonly accounts: [Account, ...Account[]]
     readonly test: Backtest
+    /** Looks for better inputs of the test. */
+    readonly study: Study
     readonly chart: TradingChart
     /** The end of the time that is on the chart. */
     #shown = ''
@@ -91,6 +93,7 @@ export class Tester {
             inputs: {},
             settings: {},
         })
+        this.study = new Study(this.test)
         this.chart.setLight(theme.isLight)
         theme.onChange(() => this.chart.setLight(theme.isLight))
         // Never the trades of the account, which could be taken for those of the test.
@@ -132,7 +135,13 @@ export class Tester {
         if (state !== 'ready' || result === null) {
             return
         }
-        overlay.showTested([...result.trades, ...result.open])
+        // The chart has one symbol, and a test can have more.
+        overlay.showTested(
+            [...result.trades, ...result.open].filter(
+                ({ symbol = plan.ticker.symbol }) =>
+                    symbol === plan.ticker.symbol,
+            ),
+        )
         if (this.#shown !== plan.to) {
             this.#shown = plan.to
             // The newest bars are there anyway.

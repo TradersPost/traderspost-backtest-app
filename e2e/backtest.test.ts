@@ -61,11 +61,47 @@ test('a trade opens, and is shown on the chart', async ({ page }) => {
     await expect(page.getByRole('region', { name: 'Chart' })).toBeInViewport()
 })
 
+test('looks for better inputs, and uses them', async ({ page }) => {
+    await signIn(page)
+    const study = page.getByRole('region', { name: 'Study' })
+    await study.getByRole('checkbox', { name: /Stop loss/ }).uncheck()
+    await study.getByRole('button', { name: /^Try all/ }).click()
+    const best = study.getByRole('table', { name: 'The best inputs' })
+    await best.getByRole('button', { name: 'Use' }).first().click()
+    await expect(best.getByRole('button', { name: 'Used' })).toBeVisible()
+    await study.getByRole('button', { name: 'Walk forward' }).click()
+    await expect(
+        study.getByRole('table', { name: 'Walking forward' }),
+    ).toBeVisible()
+})
+
+test('trades another symbol with the same money', async ({ page }) => {
+    await signIn(page)
+    const more = page.getByRole('region', { name: 'More symbols' })
+    await more.getByRole('combobox').fill('MSFT')
+    await page.getByRole('option', { name: /^MSFT/ }).first().click()
+    await expect(
+        more.getByRole('button', { name: 'Remove MSFT' }),
+    ).toBeVisible()
+    await expect(
+        page.getByRole('heading', { name: 'Symbols', exact: true }),
+    ).toBeVisible()
+})
+
+test('saves the trades as a file', async ({ page }) => {
+    await signIn(page)
+    const saved = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Save as CSV' }).click()
+
+    expect((await saved).suggestedFilename()).toMatch(/\.csv$/)
+})
+
 test('says what is wrong, and shows no numbers with it', async ({ page }) => {
     await signIn(page)
     // Nothing was traded in the year 1990.
-    await page.getByLabel('From').fill('1990-01-01')
-    await page.getByLabel('To', { exact: true }).fill('1990-02-01')
+    const fields = page.getByRole('region', { name: 'Test' })
+    await fields.getByLabel('From').fill('1990-01-01')
+    await fields.getByLabel('To', { exact: true }).fill('1990-02-01')
 
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(totals(page)).toHaveCount(0)
