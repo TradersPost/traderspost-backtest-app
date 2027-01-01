@@ -30,6 +30,14 @@ A change of one of these is made in that repository, not in `node_modules`. How 
 | `npm run test:e2e` | The built app in a browser, against the mock                                          |
 | `npm run format`   | Formats the code                                                                      |
 
+The demo has a scenario for what can go wrong, such as `broker-down`, `market-closed` and `new-person`. Start in one with
+`MOCK_SCENARIO=crash npm run demo`, or go to another while it runs:
+
+```bash
+curl http://127.0.0.1:8909/mock/scenarios
+curl -X PUT http://127.0.0.1:8909/mock/scenario -d '{"name":"crash"}'
+```
+
 The prices of the mock are made up, and so is every result with them. Do not tune a strategy on them.
 
 ## Write a strategy
