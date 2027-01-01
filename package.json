@@ -1,5 +1,5 @@
 {
-    "name": "traderspost-backtest-demo",
+    "name": "traderspost-backtest-app",
     "version": "0.1.0",
     "description": "Tries a trading strategy on past market data and shows every trade it would have made, built with the TradersPost TypeScript SDK",
     "license": "Apache-2.0",
