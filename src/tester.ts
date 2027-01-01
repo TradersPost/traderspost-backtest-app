@@ -1,4 +1,6 @@
 // Everything behind the page of somebody who is signed in: the test, and the chart that shows its trades. It knows nothing of React.
+
+import { indicators } from 'virtual:traderspost-library'
 import {
     type Account,
     AccountBook,
@@ -7,7 +9,9 @@ import {
     openAccounts,
 } from '@traderspost/accounts'
 import {
+    addIndicators,
     type Chosen,
+    followLink,
     readLink,
     TIMEFRAMES,
     TradingChart,
@@ -15,7 +19,7 @@ import {
 } from '@traderspost/chart'
 import { Backtest, feedFor, Study } from '@traderspost/runner'
 import type { AnalyticsTrade, Scope } from '@traderspost/sdk'
-import { STRATEGIES } from '../strategies/index.ts'
+import { strategyOf } from '../strategies/index.ts'
 import { theme } from './theme.ts'
 import { symbols, traderspost } from './traderspost/client.ts'
 
@@ -48,15 +52,24 @@ const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10)
 const chartName = (timeframe: string) =>
     Object.keys(TIMEFRAMES).find(name => TIMEFRAMES[name] === timeframe) ?? '60'
 
+// Before the chart is made, so that one that was on it comes back with it.
+addIndicators(indicators)
+
 /** Reads the accounts and what was tried last. */
 export async function openTester(scopes: Scope[]): Promise<Tester> {
     const { stream, accounts } = await openAccounts(traderspost, scopes)
 
-    return new Tester(
+    const strategy = new URLSearchParams(location.search).get('strategy')
+    const asked = { accounts, symbols, timeframe: '60' }
+    const tester = new Tester(
         stream,
         accounts,
-        await readLink({ accounts, symbols, timeframe: '60' }),
+        await readLink(asked),
+        strategyOf(strategy),
     )
+    followLink(asked, chosen => tester.follow(chosen))
+
+    return tester
 }
 
 export class Tester {
@@ -72,6 +85,7 @@ export class Tester {
         stream: LiveStream,
         accounts: [Account, ...Account[]],
         chosen: Chosen,
+        strategy = strategyOf(null),
     ) {
         const ticker = hasBars(chosen) ? chosen.ticker : FIRST_TICKER
         this.accounts = accounts
@@ -83,7 +97,7 @@ export class Tester {
             ticker,
         })
         this.test = new Backtest(traderspost, {
-            strategy: STRATEGIES[0],
+            strategy,
             ticker,
             account: chosen.account,
             timeframe: TIMEFRAMES[chosen.timeframe] ?? '1h',
@@ -113,6 +127,18 @@ export class Tester {
         }
     }
 
+    /** The address of the page says something else now. */
+    follow(chosen: Chosen): void {
+        const { ticker, account, timeframe } = chosen
+        if (hasBars(chosen)) {
+            this.test.change({
+                ticker,
+                account,
+                timeframe: TIMEFRAMES[timeframe] ?? '1h',
+            })
+        }
+    }
+
     /** The chart shows what is tried. */
     #follow(): void {
         const { plan, result, state } = this.test
@@ -132,6 +158,10 @@ export class Tester {
             this.#shown = ''
         }
         writeLink(market)
+        // The same one is tried after a reload, as when its file was changed.
+        const address = new URL(location.href)
+        address.searchParams.set('strategy', plan.strategy.name)
+        history.replaceState(null, '', address)
         if (state !== 'ready' || result === null) {
             return
         }
