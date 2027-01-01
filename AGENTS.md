@@ -36,6 +36,10 @@ The prices of the mock are made up, and so is every result with them. Do not tun
 
 A file in `strategies/`, and a line in `strategies/index.ts`. Its fields come by themselves. Start with a copy of `averages.ts`.
 
+Or a file in `library/strategies/`, which needs no line: `virtual:traderspost-library` has all of them, and those of the folder that `TRADERSPOST_LIBRARY` names in the environment.
+An indicator of your own goes into `library/indicators/` with `defineIndicator` of `@traderspost/engine`. It is then in the list of the chart, and a strategy can use it too:
+`import pullback from '../indicators/pullback.ts'`, `const next = pullback.start({ length: 21 })` in `start`, and `next(bar).distance` once for each bar.
+
 1. Make the indicators in `start`, and give each its next value **at every bar**, not only when you need it.
 2. Return what happens when a bar has closed. An order given there fills at the next open: there is no way to trade at a price that is already over.
 3. `desk.position`, `desk.equity` and `desk.index` change with every bar. Read them from `desk` each time.
