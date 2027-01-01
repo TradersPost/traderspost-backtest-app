@@ -1,5 +1,5 @@
 {
-    "name": "traderspost-backtest-demo",
+    "name": "traderspost-backtest-app",
     "description": "Tries a strategy on past market data, in the browser",
     "client": {
         "language": "typescript",

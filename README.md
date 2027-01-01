@@ -1,13 +1,13 @@
-# TradersPost backtest demo
+# TradersPost Backtest
 
 **Try a trading idea on past market data, and see every trade it would have made.** Write a strategy in TypeScript, run it on stocks, crypto, forex or futures, and
 change it until you know how it behaves. Built with React and the [TradersPost App Kit](https://github.com/TradersPost/traderspost-app-kit).
 
-**Made to be changed by you and your AI coding agent:** take it as the start of [your own app](#build-your-own-app-from-it).
+**An official TradersPost app, made to be changed by you and your AI coding agent:** take it as the start of [your own app](#build-your-own-app-from-it).
 
 ![A strategy with two averages: its settings, what it would have made, and each trade on the chart. All prices are invented](docs/screenshot.png)
 
-> **A demo, not trading advice.** A test is a simulation: real fills, costs and future prices are different. The app can only look: it asks for no permission to place, change or cancel an order.
+> **Not trading advice.** A test is a simulation: real fills, costs and future prices are different. The app can only look: it asks for no permission to place, change or cancel an order.
 
 ## Build your own app from it
 
@@ -35,8 +35,8 @@ your strategy should do, and the agent writes it. The parts that are hard to get
 You need [Node](https://nodejs.org) 24 or newer, and no account:
 
 ```bash
-git clone https://github.com/TradersPost/traderspost-backtest-demo.git
-cd traderspost-backtest-demo
+git clone https://github.com/TradersPost/traderspost-backtest-app.git
+cd traderspost-backtest-app
 npm ci
 npm run demo
 ```
@@ -186,7 +186,7 @@ and those of the brokers are trademarks of their owners, and only show what Trad
 | `npm run check`    | Lint, types, unit tests and build                                                  |
 | `npm run test:e2e` | The browser tests. The first time, run `npx playwright install chromium` before it |
 
-For how you really traded, see the [analytics demo](https://github.com/TradersPost/traderspost-analytics-demo).
+For how you really traded, see the [Analytics app](https://github.com/TradersPost/traderspost-analytics-app).
 
 ## Contributing
 
