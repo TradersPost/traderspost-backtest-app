@@ -17,9 +17,11 @@ import {
     TradingChart,
     writeLink,
 } from '@traderspost/chart'
-import { Backtest, feedFor, Study } from '@traderspost/runner'
+import { Workers } from '@traderspost/engine'
+import { Backtest, type BarStore, feedFor, Study } from '@traderspost/runner'
 import type { AnalyticsTrade, Scope } from '@traderspost/sdk'
 import { strategyOf } from '../strategies/index.ts'
+import { forgetBars, keptBarsOf } from './kept-bars.ts'
 import { theme } from './theme.ts'
 import { symbols, traderspost } from './traderspost/client.ts'
 
@@ -52,6 +54,14 @@ const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10)
 const chartName = (timeframe: string) =>
     Object.keys(TIMEFRAMES).find(name => TIMEFRAMES[name] === timeframe) ?? '60'
 
+/** For a search, which then uses several cores. They start with the first one. */
+const workers = new Workers(
+    () =>
+        new Worker(new URL('./tester.worker.ts', import.meta.url), {
+            type: 'module',
+        }),
+)
+
 // Before the chart is made, so that one that was on it comes back with it.
 addIndicators(indicators)
 
@@ -59,12 +69,17 @@ addIndicators(indicators)
 export async function openTester(scopes: Scope[]): Promise<Tester> {
     const { stream, accounts } = await openAccounts(traderspost, scopes)
 
+    const store = keptBarsOf(accounts)
+    if (store === null) {
+        await forgetBars()
+    }
     const strategy = new URLSearchParams(location.search).get('strategy')
     const asked = { accounts, symbols, timeframe: '60' }
     const tester = new Tester(
         stream,
         accounts,
         await readLink(asked),
+        store,
         strategyOf(strategy),
     )
     followLink(asked, chosen => tester.follow(chosen))
@@ -85,6 +100,7 @@ export class Tester {
         stream: LiveStream,
         accounts: [Account, ...Account[]],
         chosen: Chosen,
+        store: BarStore | null,
         strategy = strategyOf(null),
     ) {
         const ticker = hasBars(chosen) ? chosen.ticker : FIRST_TICKER
@@ -96,17 +112,21 @@ export class Tester {
             ...chosen,
             ticker,
         })
-        this.test = new Backtest(traderspost, {
-            strategy,
-            ticker,
-            account: chosen.account,
-            timeframe: TIMEFRAMES[chosen.timeframe] ?? '1h',
-            session: 'regular',
-            from: dayOf(Date.now() - FIRST_DAYS * DAY),
-            to: dayOf(Date.now()),
-            inputs: {},
-            settings: {},
-        })
+        this.test = new Backtest(
+            traderspost,
+            {
+                strategy,
+                ticker,
+                account: chosen.account,
+                timeframe: TIMEFRAMES[chosen.timeframe] ?? '1h',
+                session: 'regular',
+                from: dayOf(Date.now() - FIRST_DAYS * DAY),
+                to: dayOf(Date.now()),
+                inputs: {},
+                settings: {},
+            },
+            { workers, store },
+        )
         this.study = new Study(this.test)
         this.chart.setLight(theme.isLight)
         theme.onChange(() => this.chart.setLight(theme.isLight))

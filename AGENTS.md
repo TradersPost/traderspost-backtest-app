@@ -69,21 +69,24 @@ Do not call a strategy good because it made much here, or because its inputs wer
 6. **A refresh token is used once.** `@traderspost/sign-in` takes care of it. Do not read or store the tokens yourself.
 7. **No secret in the code or in `.env`.** `VITE_` variables end up in the page. The app needs no client secret.
 8. **No script from another site,** and no wider `Content-Security-Policy` than needed: any script in the page can read the tokens.
-9. **No market data from elsewhere** without its owner's permission. Some sites forbid to use theirs in another program.
+9. **Kept bars are for one person.** Each sign-out goes through `signIn.end()`, which deletes them.
+10. **No market data from elsewhere** without its owner's permission. Some sites forbid to use theirs in another program.
 
 ## Where things are
 
-| Where              | What is in it                                              |
-| ------------------ | ---------------------------------------------------------- |
-| `strategies/`      | The strategies. They know nothing of the page              |
-| `src/tester.ts`    | The test and the chart, and how the chart follows the test |
-| `src/page/`        | The page: which parts are on it, and where                 |
-| `src/traderspost/` | The sign-in and the client of the API                      |
-| `src/welcome/`     | The words of the sign-in page                              |
-| `src/theme.ts`     | Dark or light, made before anything is drawn               |
-| `src/main.tsx`     | Shows the sign-in or the page                              |
-| `mock/`            | Runs the app on invented accounts. Not part of the build   |
-| `test/`, `e2e/`    | Unit tests (Vitest) and browser tests (Playwright)         |
+| Where                  | What is in it                                                  |
+| ---------------------- | -------------------------------------------------------------- |
+| `strategies/`          | The strategies. They know nothing of the page                  |
+| `src/tester.ts`        | The test and the chart, and how the chart follows the test     |
+| `src/tester.worker.ts` | What runs on the other cores for a search: the same strategies |
+| `src/kept-bars.ts`     | Whose bars stay in the browser, and how they are deleted       |
+| `src/page/`            | The page: which parts are on it, and where                     |
+| `src/traderspost/`     | The sign-in and the client of the API                          |
+| `src/welcome/`         | The words of the sign-in page                                  |
+| `src/theme.ts`         | Dark or light, made before anything is drawn                   |
+| `src/main.tsx`         | Shows the sign-in or the page                                  |
+| `mock/`                | Runs the app on invented accounts. Not part of the build       |
+| `test/`, `e2e/`        | Unit tests (Vitest) and browser tests (Playwright)             |
 
 ## How the code is written
 
