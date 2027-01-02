@@ -28,6 +28,28 @@ async function signIn(page: Page): Promise<void> {
 const rows = (page: Page) => page.locator('tr:has(td[data-label="Net P&L"])')
 const totals = (page: Page) =>
     page.getByRole('region', { name: 'Results' }).first()
+/** The bars that stay in the browser, by their symbol and timeframe. */
+const keptBars = (page: Page) =>
+    page.evaluate(async () => {
+        const done = <T>(request: IDBRequest<T>) =>
+            new Promise<T>((resolve, reject) => {
+                request.onsuccess = () => resolve(request.result)
+                request.onerror = () => reject(request.error)
+            })
+        const database = await done(indexedDB.open('traderspost-bars'))
+        try {
+            return database.objectStoreNames.contains('bars')
+                ? await done(
+                      database
+                          .transaction('bars')
+                          .objectStore('bars')
+                          .getAllKeys(),
+                  )
+                : []
+        } finally {
+            database.close()
+        }
+    })
 const notes = (page: Page) => page.getByRole('list', { name: 'Notes' })
 
 test('a change of an input runs the test again', async ({ page }) => {
@@ -73,6 +95,24 @@ test('looks for better inputs, and uses them', async ({ page }) => {
     await expect(
         study.getByRole('table', { name: 'Walking forward' }),
     ).toBeVisible()
+})
+
+test('searches on several cores, in the built app with its security policy', async ({
+    page,
+}) => {
+    // As many as on a usual computer. The second one starts when the first came to the same as the page.
+    await page.addInitScript(() =>
+        Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 }),
+    )
+    await signIn(page)
+    const study = page.getByRole('region', { name: 'Study' })
+    await study.getByRole('checkbox', { name: /Stop loss/ }).uncheck()
+    await study.getByRole('button', { name: /^Try all/ }).click()
+
+    await expect(
+        study.getByRole('table', { name: 'The best inputs' }),
+    ).toBeVisible()
+    await expect.poll(() => page.workers().length).toBe(4)
 })
 
 test('trades another symbol with the same money', async ({ page }) => {
@@ -129,11 +169,43 @@ test('nothing is wider than a phone', async ({ page }) => {
     ).toBe(375)
 })
 
-test('signs out', async ({ page }) => {
+test('bars stay for the next time, until the person signs out', async ({
+    page,
+}) => {
     await signIn(page)
+    await expect.poll(() => keptBars(page)).not.toEqual([])
+    await page.reload()
+    await expect(rows(page).first()).toBeVisible()
+    expect(await keptBars(page)).not.toEqual([])
     await page.getByRole('button', { name: 'Sign out' }).click()
 
     await expect(
         page.getByRole('button', { name: 'Sign in to TradersPost' }),
     ).toBeVisible()
+    expect(await keptBars(page)).toEqual([])
+})
+
+test('the bars of the person before are deleted', async ({ page }) => {
+    await signIn(page)
+    await expect.poll(() => keptBars(page)).not.toEqual([])
+    await page.evaluate(
+        () =>
+            new Promise(resolve => {
+                const request = indexedDB.open('traderspost-bars')
+                request.onsuccess = () => {
+                    const both = request.result.transaction(
+                        ['bars', 'owner'],
+                        'readwrite',
+                    )
+                    both.objectStore('owner').put('somebody else', 'owner')
+                    both.objectStore('bars').put({}, 'bars of somebody else')
+                    both.oncomplete = resolve
+                }
+            }),
+    )
+    expect(await keptBars(page)).toContain('bars of somebody else')
+    await page.reload()
+    await expect(rows(page).first()).toBeVisible()
+
+    expect(await keptBars(page)).not.toContain('bars of somebody else')
 })

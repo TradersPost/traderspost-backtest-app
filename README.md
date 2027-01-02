@@ -133,7 +133,9 @@ your password. It asks for these permissions, and none of them can trade:
 - **Stocks, crypto and forex have the market data of TradersPost.** That of futures comes from your broker: choose an account whose broker shares it.
 - **Splits are worked into the prices of stocks, dividends are not.**
 - **A good result in the past is easy to find.** Change the numbers often enough and one of them fits. Try it on another year and another symbol before you believe it.
-- **A test reads up to 100,000 bars,** about a year of one-minute bars of a stock. They are read once and kept while the page is open.
+- **A test reads up to 3,000,000 bars,** more than 20 years of one-minute bars of a stock, and up to 100,000 of a broker. They stay in this browser for the next time, for the person
+  who read them only: signing out deletes them, and so does the sign-in of another person.
+- **A search uses several cores,** half of them and not more than eight.
 - **The App Kit is not on npm yet.** Its packages are installed from its GitHub release, which `.npmrc` allows.
 - **There is no server.** The tokens are in the `sessionStorage` of the open tab and gone when it closes. [SECURITY.md](SECURITY.md) has more.
 
@@ -174,7 +176,7 @@ Some ideas to ask your agent for:
 
 - "Keep each test I run, with a note, so that I can compare two of them."
 - "Let the strategy hold only the three strongest of ten symbols."
-- "Run the search for inputs in workers, so that it uses the whole computer."
+- "Show what the ten best inputs would have made in one chart."
 
 To put it online, run `npm run build` and serve `dist/` over `https` at the root of a domain. Give it your own logo and name: the TradersPost logo
 and those of the brokers are trademarks of their owners, and only show what TradersPost connects to.

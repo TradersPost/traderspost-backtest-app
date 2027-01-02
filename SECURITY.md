@@ -12,5 +12,7 @@ Never send a real API token, a broker credential or an account number in a repor
 - **The tokens are in the page.** They are in the `sessionStorage` of the tab, where every script of the page can read them. That is why the
   page loads no script from elsewhere and its `Content-Security-Policy` only allows connections to the TradersPost API. If you add a
   script, an analytics tool or another API, you change who can reach the tokens. Keep them on a server of your own if you need that.
+- **Market data stays in the browser.** The bars that were read are in its `IndexedDB` until somebody signs out or another person signs in. They have no
+  accounts, orders or tokens in them. Closing the tab ends the sign-in but leaves the bars, so sign out on a computer that others use.
 - **Nothing secret goes in `.env`.** Everything named `VITE_` ends up in the page.
 - **It can only read.** The app asks for no permission to trade, so a stolen token cannot place an order. Keep it that way if you do not need more.
