@@ -13,6 +13,7 @@ React and Vite, with no server of its own. It is made with the [TradersPost App 
 | `@traderspost/runner`   | `Backtest` reads the bars and runs the test at each change. `Study` looks for better inputs    |
 | `@traderspost/chart`    | The chart, and the trades of the test on it                                                    |
 | `@traderspost/react`    | The components. From `/backtest` those for the test, from `/analytics` those for what came out |
+| `@traderspost/ui`       | The general components, those of shadcn/ui, and the colors                                     |
 | `@traderspost/accounts` | The accounts, the search for symbols, and the live prices of the chart                         |
 | `@traderspost/sign-in`  | The sign-in to TradersPost, its tokens and their renewal                                       |
 | `@traderspost/mock`     | The pretend API of `npm run demo` and the tests                                                |
@@ -87,7 +88,7 @@ Do not call a strategy good because it made much here, or because its inputs wer
 ## How the code is written
 
 - A `.ts` file knows nothing of React. What changes over time is a `Store` (of `@traderspost/accounts`), and a `.tsx` file draws it with `useStore`.
-- The styles of a component are in the `.module.css` beside it. `src/styles.css` has the colors and the plain elements.
+- The styles of a component are in the `.module.css` beside it. `src/styles.css` has the colors.
 - Types are strict. No `any`, no `!`: check, or throw with a message that says what is wrong.
 - Do not write rules for one broker: the app has to work with each one TradersPost supports, and with the next.
 - A broker is shown with `BrokerLogo` and its name beside it. Its logo comes from TradersPost and is a trademark of its owner: do not change its colors
@@ -96,7 +97,8 @@ Do not call a strategy good because it made much here, or because its inputs wer
 - What waits for the API is as large before the answer as after it, with `Pending`, so that nothing on the screen moves.
 - What the app remembers goes through `readStored`, `writeStored` and `onStored` of `@traderspost/accounts`, never straight to `localStorage`: then one
   `setStorage` keeps all of it on a server. Look at what comes back before you use it, as it can be of an older version.
-- Colors are the variables of the App Kit (`--tp-text`, `--tp-raised`, `--tp-line` and so on), so that the light theme works too.
+- A button, a field, a card or a tab is a component of `@traderspost/react` or, when that has none, of `@traderspost/ui`, which is shadcn/ui. A plain element has no look.
+- Colors are the variables of `@traderspost/ui` (`--foreground`, `--card`, `--border` and so on), so that the light theme works too.
 - A change of behavior comes with a test.
 
 ## Where to look things up
